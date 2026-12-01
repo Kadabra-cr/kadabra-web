@@ -9,6 +9,8 @@ without it. It exists so the three shells cannot drift apart by hand.
 import html, json, os, re, sys
 from urllib.parse import urlsplit
 
+import check
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(os.path.dirname(HERE), "site")
 
@@ -47,7 +49,7 @@ def tr(s, where):
 
 
 DESC = "@@t.meta.home.desc@@"
-ORIGIN = "https://kadabracr.com"
+ORIGIN = check.ORIGIN
 
 ROUTES = {
     "/": dict(
@@ -202,6 +204,9 @@ def main():
     for name, body in (("robots.txt", robots), ("sitemap.xml", sitemap)):
         open(os.path.join(SITE, name), "w", encoding="utf-8", newline="\n").write(body)
         print("%-22s %6d bytes" % (name, len(body)))
+
+    # what search engines will see: canonical, noindex, h1, robots, sitemap, links.
+    check.main()
 
 
 if __name__ == "__main__":

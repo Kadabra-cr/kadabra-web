@@ -19,6 +19,7 @@ Editá siempre `src/`, nunca `site/app.js` ni los `index.html` generados.
 
 ```bash
 python src/build.py                  # regenera site/app.js y las tres rutas
+python src/check.py                  # canonical, noindex, h1, robots, sitemap y enlaces (build.py ya la corre)
 python -m http.server 4173 --bind 127.0.0.1 --directory site
 cd tools && BASE=http://127.0.0.1:4173 node shots.mjs   # 14 verificaciones
 ```

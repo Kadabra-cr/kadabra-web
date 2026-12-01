@@ -1,0 +1,20 @@
+# What search engines will see, checked on every push: the site is committed
+# as plain files, so this catches a hand edit of site/ that build.py never saw.
+name: check
+on:
+  push:
+  pull_request:
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: canonical, noindex, h1, robots, sitemap, links
+        run: python src/check.py
+      - name: site/ matches src/ (build.py leaves no diff)
+        run: |
+          python src/build.py
+          git diff --exit-code -- site/
