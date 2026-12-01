@@ -123,23 +123,13 @@ section{position:relative}
   transition:opacity .6s linear,transform .9s cubic-bezier(.16,1,.3,1)}
 .rise.in{opacity:1;transform:none}
 
-/* ---------- route transition ---------------------------------------------- */
+/* ---------- page transition ----------------------------------------------- */
+/* the three routes are real page loads; the browser keeps the wipe between them */
+@view-transition{navigation:auto}
 @keyframes wipeIn{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 @keyframes wipeOut{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}}
 ::view-transition-old(root){animation:wipeOut .42s var(--ease) both}
 ::view-transition-new(root){animation:wipeIn .46s var(--ease) both}
-/* fallback for browsers without view transitions: the same wipe, no crossfade */
-.routing-out{animation:wipeOut .22s var(--ease) both}
-.routing-in{animation:wipeIn .26s var(--ease) both}
-/* the chevron rule sweeps across the page as the wipe passes */
-#sweep{position:fixed;left:0;right:0;top:50%;--rt:14px;height:14px;z-index:90;color:var(--gold);
-  pointer-events:none;opacity:0}
-#sweep.go{animation:sweep .48s var(--ease) both}
-@keyframes sweep{
-  0%{opacity:0;clip-path:inset(0 100% 0 0)}
-  18%{opacity:.85}
-  55%{clip-path:inset(0 0 0 0);opacity:.85}
-  100%{clip-path:inset(0 0 0 100%);opacity:0}}
 
 /* ============================ HERO ======================================== */
 .hero{background:var(--felt-deep);position:relative;overflow:hidden;
@@ -617,7 +607,7 @@ footer .rule{color:var(--on-carbon);opacity:.22;margin-bottom:calc(var(--cell)*1
     transform:none!important}
   .ruledraw,.whyband .rule,.vis-rules .rule{clip-path:none!important}
   .cable .flow,.whyband .suit path,.pointing .cta .point,.mode .dot,.mode.shake,.felt .m{animation:none!important}
-  #sweep{display:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
   .whyband .rule{opacity:.6}
 }
 

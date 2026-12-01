@@ -97,66 +97,16 @@ document.querySelectorAll('[data-count]').forEach(function (el) {
 });
 
 /* ==========================================================================
-   ROUTER: three real pages, one shell. No reload, no framework.
+   NAV: three real pages, plain links. The browser animates the move between
+   them (cross-document view transitions, see styles.css); this only marks
+   where we are.
    ========================================================================== */
 (function () {
-  var TITLES = {
-    '/': 'kadabra. Talleres prácticos de IA para equipos en Costa Rica',
-    '/workshop/': 'El taller: IA sin cortina de humo. kadabra',
-    '/learn-more/': 'Más información: los números detrás del taller. kadabra'
-  };
-  var routes = Array.prototype.slice.call(document.querySelectorAll('.route'));
-  var navs = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
-  var sweep = document.getElementById('sweep');
-
-  function norm(p) {
-    p = p.split('#')[0].split('?')[0];
-    if (p.length > 1 && p.charAt(p.length - 1) !== '/') p += '/';
-    return TITLES[p] ? p : '/';
-  }
-  function paint(path) {
-    routes.forEach(function (r) { r.hidden = r.dataset.route !== path; });
-    document.title = TITLES[path];
-    navs.forEach(function (a) {
-      if (a.dataset.nav === path) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-    window.scrollTo(0, 0);
-  }
-  function wipe() {
-    if (reduce || !sweep) return;
-    var main = document.getElementById('main');
-    main.classList.remove('routing-in');
-    void main.offsetWidth;
-    main.classList.add('routing-in');
-    sweep.classList.remove('go');
-    void sweep.offsetWidth;
-    sweep.classList.add('go');
-  }
-  function go(path, push) {
-    path = norm(path);
-    if (push) history.pushState({ p: path }, '', path);
-    if (!reduce && document.startViewTransition) {
-      document.startViewTransition(function () { paint(path); });
-    } else {
-      paint(path);
-      wipe();
-    }
-  }
-  document.addEventListener('click', function (e) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest ? e.target.closest('a') : null;
-    if (!a || a.target || a.hasAttribute('download')) return;
-    var href = a.getAttribute('href') || '';
-    if (href.charAt(0) !== '/' || href.indexOf('//') === 0) return;
-    var path = norm(href);
-    e.preventDefault();
-    if (path === norm(location.pathname)) { window.scrollTo(0, 0); return; }
-    go(path, true);
+  var here = location.pathname.split('#')[0].split('?')[0];
+  if (here.length > 1 && here.charAt(here.length - 1) !== '/') here += '/';
+  document.querySelectorAll('[data-nav]').forEach(function (a) {
+    if (a.dataset.nav === here) a.setAttribute('aria-current', 'page');
   });
-  window.addEventListener('popstate', function () { go(location.pathname, false); });
-  history.replaceState({ p: norm(location.pathname) }, '', location.pathname);
-  paint(norm(location.pathname));
 })();
 
 /* ==========================================================================

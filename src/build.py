@@ -138,6 +138,23 @@ def whybands(page):
     return re.sub(r'data-suit="([^"]+)"[\s\S]*?<path fill="currentColor"/>', fill, page)
 
 
+ROUTE_BLOCK = re.compile(
+    r'(?:<!-- =+ -->\n<!-- ROUTE: \S+ +-->\n<!-- =+ -->\n)?'
+    r'<main class="route" data-route="([^"]+)">.*?</main>\n*', re.S)
+
+
+def only_route(page, route):
+    """Each page carries only its own <main>: one topic, one h1, no duplicated text."""
+    found = []
+    def keep(m):
+        found.append(m.group(1))
+        return m.group(0) if m.group(1) == route else ""
+    page = ROUTE_BLOCK.sub(keep, page)
+    assert sorted(found) == sorted(ROUTES), "route blocks in shell: %s" % found
+    assert page.count("<h1") == 1, "%s needs exactly one h1" % route
+    return page
+
+
 def main():
     # app.js: the morph paths are embedded so the hero never waits on a fetch.
     app = APPSRC.replace("@@PATHS@@", json.dumps(MORPH, indent=2, ensure_ascii=False))
@@ -162,9 +179,7 @@ def main():
         page = page.replace("@@DESC@@", esc(tr(meta["desc"], "desc")))
         page = page.replace("@@CANON@@", ORIGIN + route)
         page = page.replace("@@OGIMG@@", ORIGIN + "/og.png")
-        page = page.replace("@@HIDE_HOME@@", "" if route == "/" else "hidden")
-        page = page.replace("@@HIDE_WORK@@", "" if route == "/workshop/" else "hidden")
-        page = page.replace("@@HIDE_SRC@@", "" if route == "/learn-more/" else "hidden")
+        page = only_route(page, route)
         page = tr(page, route)
         assert "@@" not in page, "unreplaced placeholder in " + route
         dest = os.path.join(SITE, meta["file"])
@@ -172,7 +187,7 @@ def main():
         open(dest, "w", encoding="utf-8", newline="\n").write(page)
         print("%-22s %6d bytes" % (meta["file"], len(page)))
 
-    # duplicate-id self-check: the three routes live in one document.
+    # duplicate-id self-check on the last page written.
     ids = re.findall(r'\sid="([^"]+)"', page)
     dupes = {i for i in ids if ids.count(i) > 1}
     assert not dupes, "duplicate ids: %s" % dupes
