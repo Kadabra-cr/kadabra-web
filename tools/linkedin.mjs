@@ -22,6 +22,8 @@ const only = process.argv[2];
 const jobs = [];
 for (const [d, name] of [['carta', '1-carta'], ['humo', '2-sin-humo'], ['datos', '3-93-9']])
   for (const [s, w, h] of [['perfil', 1584, 396], ['empresa', 1128, 191]]) jobs.push({ d, s, w, h, scale: 2, file: `${name}_${s}_${w}x${h}@2x.png` });
+/* the share image for the site (og:image): written straight into site/ */
+jobs.push({ d: 'humo', s: 'og', w: 1200, h: 630, scale: 1, file: 'og.png', out: join(ROOT, 'site') });
 /* profile pictures: the first (gold sparkles) keeps its name; the options are numbered */
 for (const [v, name] of [['oro', 'perfil-icono-carbon'], ['blanco', 'perfil-icono-2-blanco'], ['grande', 'perfil-icono-3-blanco-grande'],
   ['dorado', 'perfil-icono-4-dorado'], ['crema', 'perfil-icono-5-crema'], ['fieltro', 'perfil-icono-6-destellos-verdes'], ['rojo', 'perfil-icono-7-destellos-rojos']]) {
@@ -36,7 +38,7 @@ for (const j of jobs) {
   await p.goto(pathToFileURL(page).href + `?d=${j.d}&s=${j.s}&v=${j.v || ''}`);
   await p.waitForSelector('body[data-ready="1"]', { timeout: 20000 });
   await p.waitForTimeout(250);
-  try { await p.locator('.art').screenshot({ path: join(OUT, j.file) }); console.log(errs.length ? 'ERR ' + errs : 'ok', j.file); }
+  try { await p.locator('.art').screenshot({ path: join(j.out || OUT, j.file) }); console.log(errs.length ? 'ERR ' + errs : 'ok', j.file); }
   catch (e) { console.log('SKIPPED (file open elsewhere?)', j.file); }
   await p.close();
 }

@@ -47,7 +47,7 @@ def tr(s, where):
 
 
 DESC = "@@t.meta.home.desc@@"
-ORIGIN = "https://kadabra.cr"
+ORIGIN = "https://kadabracr.com"
 
 ROUTES = {
     "/": dict(
@@ -161,6 +161,7 @@ def main():
         page = page.replace("@@TITLE@@", esc(tr(meta["title"], "title")))
         page = page.replace("@@DESC@@", esc(tr(meta["desc"], "desc")))
         page = page.replace("@@CANON@@", ORIGIN + route)
+        page = page.replace("@@OGIMG@@", ORIGIN + "/og.png")
         page = page.replace("@@HIDE_HOME@@", "" if route == "/" else "hidden")
         page = page.replace("@@HIDE_WORK@@", "" if route == "/workshop/" else "hidden")
         page = page.replace("@@HIDE_SRC@@", "" if route == "/learn-more/" else "hidden")
@@ -176,6 +177,16 @@ def main():
     dupes = {i for i in ids if ids.count(i) > 1}
     assert not dupes, "duplicate ids: %s" % dupes
     print("ids unique:", len(ids))
+
+    # crawl files: every bot is welcome (search engines and AI search alike);
+    # the sitemap lists the routes above, so a new route only needs adding to ROUTES.
+    robots = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % ORIGIN
+    urls = "".join("  <url><loc>%s%s</loc></url>\n" % (ORIGIN, r) for r in ROUTES)
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
+    for name, body in (("robots.txt", robots), ("sitemap.xml", sitemap)):
+        open(os.path.join(SITE, name), "w", encoding="utf-8", newline="\n").write(body)
+        print("%-22s %6d bytes" % (name, len(body)))
 
 
 if __name__ == "__main__":

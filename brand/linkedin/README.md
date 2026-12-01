@@ -9,6 +9,7 @@ Three cover designs plus the profile picture. Each cover comes in two sizes.
 | `export/perfil-icono-carbon_1080.png` (or `_400`) | Profile picture: the white card with gold sparkles on carbon; pairs with the carbon cover |
 | `export/perfil-icono-2…7_*.png` | Other profile-picture options: white card, larger white card, gold mark, cream tile, green sparkles, red sparkles |
 | `descripcion.md` | Company page tagline, description and specialties |
+| `site/og.png` (1200×630, 'Sin humo' design) | The image a link to kadabracr.com shows when shared (`og:image`). Written straight into `site/`, so commit it with the site |
 
 Covers are exported at twice the size LinkedIn asks for, so they stay sharp on high-density screens. LinkedIn scales them down on upload.
 
