@@ -95,6 +95,8 @@ def check_page(site, origin, route, page, problems):
             continue  # another site, mailto:, data: ...
         if not url.startswith("/"):
             bad("relative link %s: use a root path" % url)
+        elif url.startswith("/_vercel/"):
+            continue  # served by Vercel itself (Web Analytics), not a file in site/
         elif not file_for(site, url):
             bad("%s=%s leads to nothing in site/" % (kind, url))
 
